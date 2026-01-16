@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase/client";
 import type { Database } from "@/types/database";
 
 type LaunchAnAppRow = Database['public']['Tables']['LaunchAnApp']['Row'];
+type LaunchAnAppInsert = Database['public']['Tables']['LaunchAnApp']['Insert'];
 
 export default function Home() {
   const [numberInput, setNumberInput] = useState<string>('');
@@ -82,9 +83,11 @@ export default function Home() {
     setError(null);
 
     try {
+      const insertData: LaunchAnAppInsert = { number_input: numberValue };
       const { error } = await supabase
         .from('LaunchAnApp')
-        .insert([{ number_input: numberValue }]);
+        // @ts-expect-error - Supabase type inference issue with table names
+        .insert([insertData]);
 
       if (error) throw error;
       
